@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VIDVIE تطابقات">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>VIDVIE — تطابقات الشاشات والحمايات</title>
+<meta name="claude:search" content="أداة بحث لمحل إكسسوارات الهواتف: تكتب موديل الهاتف فتظهر الشاشات LCD والحمايات الزجاجية المتوافقة معه، في نصفين جنب بعض. كل موديل عليه شارة ثقة (مؤكد أو تخمين)، وتنجم تعلّم اللي جرّبتو. Screen and tempered glass compatibility finder.">
+<style>
+:root{
+  --bg:#f4f5f7;--card:#fff;--ink:#1d2330;--muted:#667085;--line:#e3e6ec;--accent:#0f766e;--accent2:#115e59;
+  --r:#1d4ed8;--c:#15803d;--s:#7c3aed;--h:#0f766e;--m:#b45309;--l:#b91c1c;--u:#475569;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;display:flex;flex-direction:column}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 18px 10px;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:17px;white-space:nowrap}
+.brand small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.search{flex:1;min-width:240px;position:relative}
+.search input{width:100%;font-size:16px;padding:10px 14px;border:2px solid var(--line);border-radius:10px;outline:none;direction:ltr;text-align:left;font-family:inherit}
+.search input:focus{border-color:var(--accent)}
+.search input::placeholder{text-align:right;direction:rtl}
+.tools button,.brands button{font-family:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--ink)}
+.tools button:hover,.brands button:hover{border-color:var(--accent)}
+.brands{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.brands button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted);align-items:center}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:4px;vertical-align:middle}
+#summary{margin-top:10px;display:none;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.7}
+#summary.warn{background:#fffbeb;border-color:#fde68a}
+#summary b{direction:ltr;unicode-bidi:isolate}
+main{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:0;min-height:0}
+.half{overflow:auto;padding:14px 16px 30px}
+.half+.half{border-inline-start:1px solid var(--line)}
+.half h2{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
+.half h2 .count{font-size:12px;font-weight:400;color:var(--muted)}
+.group{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.group.hit{border-color:var(--accent);box-shadow:0 0 0 2px #99f6e4}
+.ghead{display:flex;align-items:flex-start;gap:8px}
+.gtitle{font-weight:600;flex:1;line-height:1.4}
+.gcode{font-size:12px;color:var(--muted);direction:ltr;unicode-bidi:isolate}
+.add{border:1px dashed var(--line);background:none;border-radius:6px;cursor:pointer;color:var(--muted);font-size:12px;padding:2px 8px;font-family:inherit}
+.add:hover{color:var(--accent);border-color:var(--accent)}
+.note{font-size:12px;color:var(--muted);margin:4px 0 2px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;direction:ltr;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:12.5px;cursor:pointer;background:#fafbfc;user-select:none;white-space:nowrap}
+.chip:hover{border-color:#9aa4b2}
+.chip.match{background:#fef9c3;border-color:#eab308;font-weight:600}
+.chip.ok{background:#dcfce7;border-color:#22c55e}
+.chip.no{background:#fee2e2;border-color:#ef4444;text-decoration:line-through}
+.chip .st{font-weight:700}
+.chip .x{color:var(--muted);margin-inline-start:2px}
+.chip .x:hover{color:var(--l)}
+.dim{opacity:.35}
+.addin{width:100%;margin-top:8px;padding:8px 10px;font-size:15px;border:2px solid var(--accent);border-radius:8px;font-family:inherit;direction:ltr;text-align:left}
+.empty{color:var(--muted);padding:20px;text-align:center}
+footer{background:var(--card);border-top:1px solid var(--line);padding:6px 16px;font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+footer .tools{margin-inline-start:auto;display:flex;gap:6px}
+@media (max-width:820px){main{grid-template-columns:1fr}.half{overflow:visible}.half+.half{border-inline-start:0;border-top:1px solid var(--line)}body{display:block}header{padding-top:max(12px,env(safe-area-inset-top))}footer .tools{margin-inline-start:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">VIDVIE — تطابقات<small>الشاشات (LCD) والحمايات (Verre trempé)</small></div>
+    <div class="search"><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="اكتب الموديل… مثلا C55 أو A57 أو Y21"></div>
+  </div>
+  <div class="brands" id="brands"></div>
+  <div class="legend" id="legend"></div>
+  <div id="summary"></div>
+</header>
+<main>
+  <section class="half" id="screensCol"><h2>📱 الشاشات LCD <span class="count" id="cS"></span></h2><div id="screens"></div></section>
+  <section class="half" id="glassCol"><h2>🛡️ الحمايات (زجاج) <span class="count" id="cG"></span></h2><div id="glasses"></div></section>
+</main>
+<footer>
+  <span>⚠️ كل تخمين (قوي، متوسط، ضعيف) لازم يتجرّب قبل البيع. اضغط على موديل باش تعلّم: ✓ جرّبتها، ✗ ما مشاتش.</span>
+  <span id="ver"></span>
+  <div class="tools">
+    <button id="exp" title="حفظ نسخة من تجاربك وزياداتك">💾 نسخة احتياطية</button>
+    <button id="imp" title="رجّع نسخة احتياطية">📂 استرجاع</button>
+    <input type="file" id="impFile" accept=".json,application/json" hidden>
+  </div>
+</footer>
+<script>
+// تطابقات الشاشات والحمايات — Boutique VIDVIE
+// كل موديل: [الاسم, الثقة, المصدر]
+// الثقة: r = مكتوب على الشاشة في ريل أنور أبل، c = مؤكد من بائع حمايات، s = جرّبتها في البوتيك،
+//        h = تخمين قوي، m = تخمين متوسط، l = تخمين ضعيف
+const DATA_VERSION = "2026-12-17";
+
+const SCREENS = [
+  {
+    id: "S1", code: "JK BL-KL66156-60", title: "Realme / Oppo / OnePlus — 6.72 و 6.67 بوصة",
+    note: "أسفل الليستة مقطوع في الريل. فيها موديلات 6.72 و 6.67، ثبّت الكونكتر قبل البيع.",
+    models: [
+      ["Realme C55","r"],["Realme Narzo N55","r"],["Realme K11x 5G","r"],["Realme 11 5G","r"],["Realme 11x 5G","r"],
+      ["Oppo A58 4G","r"],["Oppo A79 5G","r"],["Oppo A98 5G","r"],["Oppo F23 5G","r"],
+      ["OnePlus Nord CE3 Lite 5G","r"],["OnePlus Nord N30 5G","r"],["OnePlus Nord N30 SE 5G","r"],
+      ["Realme C65","r"],["Realme C65 5G","r"],["Realme Narzo N65 5G","r"],["Realme C67","r"],["Realme C67 5G","r"],
+      ["Realme C63 5G","r"],["Realme C75","r"],["Realme C75 5G","r"],["Realme C75x","r"],["Realme 12 5G","r"],["Realme 12x 5G","r"],
+      ["Realme Narzo 60x 5G","h"],["Oppo A1 5G","h"],["Oppo A2 5G","h"],["Realme Narzo 70x 5G","h"]
+    ]
+  },
+  {
+    id: "S2", code: "JK BL-KL65435-60", title: "Vivo — 6.51 و 6.58 بوصة",
+    note: "الليستة طويلة وفيها زوز مقاسات (6.51 و 6.58). جرّب قبل البيع.",
+    models: [
+      ["Vivo Y20","r"],["Vivo Y20 2021","r"],["Vivo Y20A","r"],["Vivo Y20e","r"],["Vivo Y20G","r"],["Vivo Y20i","r"],["Vivo Y20s","r"],["Vivo Y20s (G)","r"],["Vivo Y20T","r"],
+      ["Vivo U1x","r"],["Vivo U5x","r"],["Vivo Y01","r"],["Vivo Y01A","r"],["Vivo Y10","r"],["Vivo Y10 T1","r"],["Vivo Y10 T2","r"],["Vivo Y11s","r"],
+      ["Vivo Y12A","r"],["Vivo Y12G","r"],["Vivo Y12s","r"],["Vivo Y12s 2021","r"],["Vivo Y15A","r"],["Vivo Y15C","r"],["Vivo Y15s","r"],
+      ["Vivo Y30","r"],["Vivo Y30 2021","r"],["Vivo Y30 5G","r"],["Vivo Y30G","r"],["Vivo Y31s T1","r"],
+      ["Vivo Y21","r"],["Vivo Y21A","r"],["Vivo Y21e","r"],["Vivo Y21G","r"],["Vivo Y21s","r"],["Vivo U5e","r"],
+      ["Vivo Y33s","r"],["Vivo Y33e","r"],["Vivo Y33T","r"],["Vivo T1 5G","r"],["Vivo T2x 5G","r"],["Vivo Y31","r"],["Vivo Y51","r"],["Vivo Y51A","r"],
+      ["Vivo Y52 5G","r"],["Vivo Y53s","r"],["Vivo Y53s T1","r"],["Vivo Y55 5G","r"],["Vivo Y56 5G","r"],["Vivo Y72 5G","r"],["Vivo Y72t","r"],["Vivo Y74s","r"],
+      ["Vivo Y75 5G","r"],["Vivo Y76 5G","r"],["Vivo Y76s","r"],["Vivo Y76s T1","r"],["Vivo Y77 5G","r"],
+      ["Vivo Y52s","r"],["Vivo U3","r"],["Vivo U3x","r"],["Vivo Z3","r"],["Vivo Z5x","r"],["Vivo T1x","r"],["Vivo Y21T","r"],
+      ["Vivo Y35","r"],["Vivo U5","r"],["Vivo Z6 5G","r"],["Vivo Z6 Lite 5G","r"],["Vivo Z6x","r"],
+      ["Vivo Y02","m"],["Vivo Y02s","m"],["Vivo Y02A","m"],["Vivo Y02t","m"],["Vivo Y16","m"]
+    ]
+  },
+  {
+    id: "S3", code: "JK BL-69085B001-60", title: "Xiaomi — 6.88 بوصة",
+    note: "Redmi A5 و POCO C71 نفس المقاس، أما الكونكتر يمكن يختلف.",
+    models: [
+      ["Redmi 14C","r"],["Redmi 14C 5G","r"],["Redmi 14R 5G","r"],["Redmi A3 Pro","r"],["Redmi A4 5G","r"],
+      ["POCO C75","r"],["POCO C75 5G","r"],["POCO M7 5G","r"],
+      ["Redmi 14C NFC","h"],["POCO M7 4G","m"],["Redmi A5","m"],["POCO C71","m"]
+    ]
+  },
+  {
+    id: "S4", code: "JK BL-KL65533-60", title: "Oppo / Realme / OnePlus — 6.56 بوصة (قطرة)",
+    note: "أسفل الليستة مقطوع في الريل. Oppo A36 و A76 و A96 فيهم ثقب كاميرا موش قطرة، أرجح شاشتهم تختلف.",
+    models: [
+      ["Oppo A57 5G","r"],["Oppo A57s","r"],["Oppo A57e","r"],["Oppo A17k","r"],["Oppo A17","r"],["Oppo A1i 5G","r"],["Oppo A18","r"],
+      ["Oppo A1x 5G","r"],["Oppo A2x 5G","r"],["Oppo A38","r"],["Oppo A56s 5G","r"],["Oppo A77 5G","r"],["Oppo A77s","r"],["Oppo A78 5G","r"],
+      ["Oppo K10 5G","r"],["Realme V23i","r"],["OnePlus Nord N300 5G","r"],["OnePlus Nord N20 SE","r"],
+      ["Oppo A58 5G","r"],["Oppo A58x 5G","r"],["Oppo A59 5G","r"],
+      ["Realme C35","r"],["Realme Narzo 50A","r"],["Realme Narzo 50A Prime","r"],["Oppo A16","r"],["Oppo A16e","r"],
+      ["Oppo A57 4G","h"],["Oppo A77 4G","h"],
+      ["Oppo A36","l"],["Oppo A76","l"],["Oppo A96 4G","l"]
+    ]
+  },
+  {
+    id: "S5", code: "JK BL-KL67064-60", title: "Realme — 6.74 بوصة",
+    models: [
+      ["Realme C53","r"],["Realme C51","r"],["Realme C51s","r"],["Realme C60","r"],["Realme Narzo N53","r"],["Realme Note 50","r"],
+      ["Realme C51 NFC","h"],["Realme C61","m"],["Realme Note 60","m"],["Realme Note 60x","m"]
+    ]
+  },
+  {
+    id: "S6", code: "JK BL-KL65325-60", title: "itel — ليستة ناقصة",
+    note: "قريت منها كان هذوما، الباقي مخبّي في الفيديو. توائم itel مع Tecno و Infinix تختلف برشة، ما خمّنتش.",
+    models: [
+      ["itel A60s","r"],["itel A80","r"],["itel A90","r"],["itel P38","r"],["itel P40","r"],["itel P55 5G","r"],["itel S18","r"],["itel S23","r"],["itel S661L","r"]
+    ]
+  },
+  {
+    id: "S0", code: "غير محسومة", title: "موديلات من ليستتك ما لقيتهاش على شاشة",
+    note: "كانت في الملف متاعك. صلّحت الماركة: Realme A15…A78 و K10 هوما Oppo، Narzo N20 SE و N30 هوما OnePlus Nord، Smart 9 و 10 هوما Infinix. اللي لقيتهم في شاشة نقلتهم ليها.",
+    models: [
+      ["Realme C33","l"],["Realme C31","l"],["Realme C30","l"],["Realme C21","l"],["Realme C21Y","l"],["Realme C25","l"],["Realme C25s","l"],["Realme C25Y","l"],
+      ["Oppo A15","l"],["Oppo A55 5G","l"],["Realme V21","l"],["Infinix Smart 9","l"],["Infinix Smart 10","l"]
+    ]
+  }
+];
+
+const GLASSES = [
+  {
+    id: "P1", title: "6.72 بوصة — Realme / Oppo / OnePlus (ثقب في الوسط)",
+    note: "نفس الشاشة = نفس الواجهة، لذلك الزجاج يمشي على الأرجح.",
+    models: [
+      ["Realme 11 5G","c","بائع (Walmart)"],["Realme 11x 5G","c","بائع (Walmart)"],["Realme 12 5G","c","بائع (Walmart)"],["Realme 12x 5G","c","بائع (Walmart)"],
+      ["Realme C55","h"],["Realme Narzo N55","h"],["Realme K11x 5G","h"],["Realme Narzo 60x 5G","h"],["Realme Narzo 70x 5G","h"],
+      ["Realme C67","h"],["Realme C67 5G","h"],["Realme C75","h"],
+      ["Oppo A79 5G","h"],["Oppo A98 5G","h"],["Oppo A58 4G","h"],["Oppo F23 5G","h"],["Oppo A1 5G","h"],["Oppo A2 5G","h"],
+      ["OnePlus Nord CE3 Lite 5G","h"],["OnePlus Nord N30 5G","h"],["OnePlus Nord N30 SE 5G","h"]
+    ]
+  },
+  {
+    id: "P2", title: "6.67 بوصة — Realme C65 / C75 5G",
+    note: "قريبة برشة من مجموعة 6.72. البيّاعة يبيعو C65s و C75x كل واحد وحدو، فجرّب.",
+    models: [
+      ["Realme C65","m"],["Realme C65 5G","m"],["Realme C65s","m"],["Realme Narzo N65 5G","m"],["Realme C63 5G","m"],["Realme C75 5G","m"],["Realme C75x","m"],
+      ["Oppo A3x","l"],["Oppo A3 5G","l"]
+    ]
+  },
+  {
+    id: "P3", title: "6.56 بوصة — Oppo A57 / A77 (قطرة)",
+    note: "A18 و A38 عندهم نفس أبعاد A57 بالضبط (163.74 × 75.03 مم).",
+    models: [
+      ["Oppo A57 4G","c","3MK"],["Oppo A57 5G","c","3MK"],["Oppo A57s","c","3MK"],["Oppo A57e","c","3MK"],
+      ["Oppo A77 5G","c","PanzerGlass"],["Oppo A77s","c","PanzerGlass"],
+      ["Oppo A38","c","Just in Case (A38/A18)"],["Oppo A18","c","Just in Case (A38/A18)"],
+      ["Oppo A77 4G","h"],["Oppo A17","h"],["Oppo A17k","h"],["Oppo A78 5G","h"],["Oppo K10 5G","h"],
+      ["Oppo A58 5G","h"],["Oppo A58x 5G","h"],["Oppo A59 5G","h"],["Oppo A56s 5G","h"],["Oppo A1x 5G","h"],["Oppo A1i 5G","m"],["Oppo A2x 5G","h"],
+      ["OnePlus Nord N20 SE","h"],["OnePlus Nord N300 5G","h"],["Realme V23i","h"]
+    ]
+  },
+  {
+    id: "P4", title: "6.56–6.59 بوصة — Oppo A76 / A96 4G (ثقب كاميرا)",
+    models: [
+      ["Oppo A76","c","Lito, Gadgets4Geeks"],["Oppo A96 4G","c","Lito, Gadgets4Geeks"],["Oppo A36","h"],["Realme 9i","m"]
+    ]
+  },
+  {
+    id: "P5", title: "6.52 بوصة — Oppo A16 / A15",
+    models: [
+      ["Oppo A16","h"],["Oppo A16s","h"],["Oppo A16k","h"],["Oppo A16e","h"],["Oppo A54s","h"],["Oppo A15","m"],["Oppo A15s","m"]
+    ]
+  },
+  {
+    id: "P6", title: "6.5 بوصة — Realme C30 / C31 / C33",
+    models: [
+      ["Realme C30","m"],["Realme C30s","m"],["Realme C31","m"],["Realme C33","m"],["Realme Narzo 50i Prime","m"]
+    ]
+  },
+  {
+    id: "P7", title: "6.5 بوصة — Realme C21 / C25",
+    models: [
+      ["Realme C21","m"],["Realme C21Y","m"],["Realme C25","m"],["Realme C25s","m"],["Realme C25Y","m"],["Realme C20","m"],["Realme C11 2021","m"],["Realme Narzo 50A","m"],["Realme Narzo 30A","l"]
+    ]
+  },
+  {
+    id: "P8", title: "6.6 بوصة — Realme C35 / Narzo 50A Prime",
+    models: [ ["Realme C35","h"],["Realme Narzo 50A Prime","h"] ]
+  },
+  {
+    id: "P9", title: "6.74 بوصة — Realme C51 / C53 / Note 50",
+    models: [
+      ["Realme C51","c","Bizon, Hero Cat, 3MK"],["Realme C53","c","Bizon, Hero Cat, 3MK"],["Realme Note 50","c","Bizon, Hero Cat"],["Realme Narzo N53","c","MyScreen (C53/N53)"],
+      ["Realme C51 NFC","h"],["Realme C51s","h"],["Realme C60","m"]
+    ]
+  },
+  {
+    id: "P10", title: "6.74 بوصة — Realme C61 / C63 / Note 60",
+    note: "يمكن هي بيدها زجاج C51، موش مؤكد: البيّاعة يبيعوها وحدها.",
+    models: [
+      ["Realme C61","c","FIXED"],["Realme C63","c","FIXED"],["Realme Note 60","c","FIXED"],["Realme Note 60x","h"],["Realme Narzo N63","h"]
+    ]
+  },
+  {
+    id: "P11", title: "6.51 بوصة — Vivo Y20 / Y21 / Y02 / Y16",
+    note: "بعض البيّاعة (KANCHA، ECMERED) يبيعو نفس الزجاج لمجموعة 6.58 زادة.",
+    models: [
+      ["Vivo Y16","c","Wozinsky (Y16/Y02s)"],["Vivo Y02s","c","Wozinsky (Y16/Y02s)"],
+      ["Vivo Y21","c","KANCHA"],["Vivo Y21A","c","KANCHA"],["Vivo Y21e","c","KANCHA"],["Vivo Y21s","c","KANCHA"],["Vivo Y21T","c","KANCHA"],
+      ["Vivo Y20","c","ECMERED"],["Vivo Y20i","c","ECMERED"],["Vivo Y12s","c","ECMERED"],
+      ["Vivo Y20s","h"],["Vivo Y20 2021","h"],["Vivo Y20A","h"],["Vivo Y20G","h"],["Vivo Y20T","h"],["Vivo Y20e","h"],["Vivo Y12A","h"],["Vivo Y12s 2021","h"],["Vivo Y11s","h"],
+      ["Vivo Y15s","h"],["Vivo Y15A","h"],["Vivo Y15C","h"],["Vivo Y01","h"],["Vivo Y01A","h"],["Vivo Y02","h"],["Vivo Y02A","h"],["Vivo Y02t","h"],["Vivo Y10","h"],["Vivo Y21G","h"],
+      ["Vivo Y30","m"],["Vivo Y30G","m"],["Vivo Y20s (G)","h"],["Vivo Y12G","h"],["Vivo Y10 T1","m"],["Vivo Y10 T2","m"],["Vivo Y30 2021","m"],["Vivo Y30 5G","l"],["Vivo U5e","l"]
+    ]
+  },
+  {
+    id: "P12", title: "6.58 بوصة — Vivo Y33s / Y31 / Y52 / Y76",
+    models: [
+      ["Vivo Y33s","c","KANCHA"],["Vivo Y33T","c","KANCHA"],["Vivo Y31","c","ECMERED"],["Vivo Y51A","c","ECMERED"],
+      ["Vivo Y33e","h"],["Vivo Y51","h"],["Vivo Y53s","h"],["Vivo T1 5G","h"],["Vivo T1x","h"],["Vivo T2x 5G","h"],["Vivo Y52 5G","h"],["Vivo Y52s","h"],
+      ["Vivo Y55 5G","m"],["Vivo Y72 5G","h"],["Vivo Y74s","m"],["Vivo Y75 5G","m"],["Vivo Y76 5G","h"],["Vivo Y76s","h"],["Vivo Y77 5G","m"],["Vivo Y35","m"],["Vivo Y53s T1","h"],["Vivo Y76s T1","h"],["Vivo Y31s T1","m"],["Vivo Y56 5G","m"],["Vivo Y72t","m"],["Vivo Y22","l"],["Vivo Y22s","l"]
+    ]
+  },
+  {
+    id: "P13", title: "6.88 بوصة — Redmi 14C / POCO C75",
+    models: [
+      ["Redmi 14C","c","FIXED, 3MK"],["Redmi A4 5G","c","FIXED, 3MK"],["Redmi A3 Pro","c","FIXED"],["POCO C75","c","FIXED, 3MK"],["POCO C75 5G","c","FIXED"],["POCO M7 5G","c","FIXED"],
+      ["Redmi A5","c","desertcart (A5/14C)"],["Redmi 14C 5G","h"],["Redmi 14R 5G","h"],["Redmi 14C NFC","h"],["POCO C71","h"],["POCO M7 4G","m"]
+    ]
+  },
+  {
+    id: "P14", title: "6.74 بوصة — Redmi 13C / POCO C65",
+    models: [
+      ["Redmi 13C","c","FIXED, 3MK"],["Redmi 13C 5G","c","FIXED, 3MK"],["POCO C65","c","FIXED, 3MK"],["POCO M6 5G","c","FIXED"],["Redmi 13R 5G","h"]
+    ]
+  },
+  {
+    id: "P15", title: "6.71 بوصة — Redmi A3 / POCO C61 (ماركات مختلفة)",
+    note: "بائع واحد يبيع نفس الزجاج لـ Xiaomi و Vivo و Realme، جرّب قبل البيع.",
+    models: [
+      ["Redmi A3","c","iZAP (Flipkart)"],["Redmi A3x","c","iZAP (Flipkart)"],["POCO C61","c","iZAP (Flipkart)"],["Vivo Y19 5G","c","iZAP (Flipkart)"],["Realme C71 4G","c","iZAP (Flipkart)"]
+    ]
+  },
+  {
+    id: "P16", title: "6.67 بوصة — Poco X3 ↔ Honor X9d",
+    note: "تجربة متاعك في البوتيك (أوت 2026): زجاج Poco X3 (موش Pro) ركب على Honor X9d.",
+    models: [ ["Poco X3","s","أوت 2026"],["Poco X3 NFC","h"],["Honor X9d","s","أوت 2026"] ]
+  },
+  { id: "I1", title: "iPhone 4.7 — 6 / 7 / 8 / SE", models: [["iPhone 6","h"],["iPhone 6s","h"],["iPhone 7","h"],["iPhone 8","h"],["iPhone SE 2020","h"],["iPhone SE 2022","h"]] },
+  { id: "I2", title: "iPhone 5.5 — 6 Plus / 7 Plus / 8 Plus", models: [["iPhone 6 Plus","h"],["iPhone 6s Plus","h"],["iPhone 7 Plus","h"],["iPhone 8 Plus","h"]] },
+  { id: "I3", title: "iPhone 5.8 — X / XS / 11 Pro", models: [["iPhone X","h"],["iPhone XS","h"],["iPhone 11 Pro","h"]] },
+  { id: "I4", title: "iPhone 6.1 — XR / 11", models: [["iPhone XR","h"],["iPhone 11","h"]] },
+  { id: "I5", title: "iPhone 6.5 — XS Max / 11 Pro Max", models: [["iPhone XS Max","h"],["iPhone 11 Pro Max","h"]] },
+  { id: "I6", title: "iPhone 5.4 — 12 mini / 13 mini", models: [["iPhone 12 mini","h"],["iPhone 13 mini","h"]] },
+  { id: "I7", title: "iPhone 6.1 — 12 / 12 Pro", models: [["iPhone 12","h"],["iPhone 12 Pro","h"]] },
+  { id: "I8", title: "iPhone 6.1 — 13 / 13 Pro / 14 / 16e", models: [["iPhone 13","h"],["iPhone 13 Pro","h"],["iPhone 14","h"],["iPhone 16e","h"]] },
+  { id: "I9", title: "iPhone 6.7 — 12 Pro Max / 13 Pro Max / 14 Plus", models: [["iPhone 12 Pro Max","h"],["iPhone 13 Pro Max","h"],["iPhone 14 Plus","h"]] },
+  { id: "I10", title: "iPhone 6.1 — 14 Pro", models: [["iPhone 14 Pro","h"]] },
+  { id: "I11", title: "iPhone 6.7 — 14 Pro Max", models: [["iPhone 14 Pro Max","h"]] },
+  { id: "I12", title: "iPhone 6.1 — 15 / 16 / 15 Pro", models: [["iPhone 15","h"],["iPhone 16","h"],["iPhone 15 Pro","m"]] },
+  { id: "I13", title: "iPhone 6.7 — 15 Plus / 16 Plus / 15 Pro Max", models: [["iPhone 15 Plus","h"],["iPhone 16 Plus","h"],["iPhone 15 Pro Max","m"]] },
+  { id: "I14", title: "iPhone 6.3 — 16 Pro / 17 / 17 Pro", models: [["iPhone 16 Pro","h"],["iPhone 17","m"],["iPhone 17 Pro","m"]] },
+  { id: "I15", title: "iPhone 6.9 — 16 Pro Max / 17 Pro Max", models: [["iPhone 16 Pro Max","h"],["iPhone 17 Pro Max","m"]] },
+  { id: "G1", title: "Samsung 6.7 — Galaxy A05 / A05s / A06", models: [["Samsung Galaxy A05","m"],["Samsung Galaxy A05s","m"],["Samsung Galaxy A06","m"]] },
+  { id: "G2", title: "Samsung 6.5 — Galaxy A15 / A25", models: [["Samsung Galaxy A15","h"],["Samsung Galaxy A15 5G","h"],["Samsung Galaxy A25 5G","m"]] },
+  { id: "G3", title: "Samsung 6.7 — Galaxy A16", models: [["Samsung Galaxy A16","h"],["Samsung Galaxy A16 5G","h"]] },
+  { id: "G4", title: "Samsung 6.6 — Galaxy A35 / A55", models: [["Samsung Galaxy A35","m"],["Samsung Galaxy A55","m"]] },
+  { id: "G5", title: "Samsung 6.6 — Galaxy A14", models: [["Samsung Galaxy A14","h"],["Samsung Galaxy A14 5G","h"]] }
+];
+
+</script>
+<script>
+(function(){
+const CONF = {
+  r:{t:"مكتوب على الشاشة (ريل أنور أبل)",c:"var(--r)",short:"ريل"},
+  c:{t:"مؤكد من بائع حمايات",c:"var(--c)",short:"مؤكد"},
+  s:{t:"جرّبتها في البوتيك",c:"var(--s)",short:"بوتيك"},
+  h:{t:"تخمين قوي",c:"var(--h)",short:"قوي"},
+  m:{t:"تخمين متوسط",c:"var(--m)",short:"متوسط"},
+  l:{t:"تخمين ضعيف",c:"var(--l)",short:"ضعيف"},
+  u:{t:"زدتها أنا",c:"var(--u)",short:"زيادة"}
+};
+const SAFE = {r:1,c:1,s:1};
+const LS_T="vidvie-tatabuqat-tested", LS_A="vidvie-tatabuqat-added";
+let tested = load(LS_T,{}), added = load(LS_A,{});
+let brand = "";
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function save(){try{localStorage.setItem(LS_T,JSON.stringify(tested));localStorage.setItem(LS_A,JSON.stringify(added))}catch(e){}}
+const norm = s => (s||"").toLowerCase().replace(/[\s\-_().+]/g,"");
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function allModels(g){
+  const extra = (added[g.id]||[]).map(n=>[n,"u","",true]);
+  return g.models.concat(extra);
+}
+const BRANDS = [["","الكل"],["realme","Realme"],["oppo","Oppo"],["oneplus","OnePlus"],["vivo","Vivo"],["redmi|poco|xiaomi","Xiaomi"],["itel","itel"],["infinix","Infinix"],["honor","Honor"],["samsung","Samsung"],["iphone","iPhone"]];
+const bwrap=document.getElementById("brands");
+BRANDS.forEach(([k,l])=>{const b=document.createElement("button");b.textContent=l;b.dataset.k=k;if(k==="")b.className="on";b.onclick=()=>{brand=k;[...bwrap.children].forEach(x=>x.classList.toggle("on",x===b));render()};bwrap.appendChild(b)});
+document.getElementById("legend").innerHTML = Object.entries(CONF).map(([k,v])=>`<span><span class="dot" style="background:${v.c}"></span>${v.t}</span>`).join("");
+document.getElementById("ver").textContent = "بيانات: "+DATA_VERSION;
+
+function brandOk(name){ if(!brand) return true; return new RegExp("^("+brand+")","i").test(name.trim()); }
+
+function matches(name,q){ if(!q) return false; const n=norm(name); return n.includes(q); }
+
+function chip(g,m,q){
+  const [name,conf,src,custom]=m; const key=g.id+"|"+name; const st=tested[key];
+  const cf=CONF[conf]||CONF.u;
+  const tip = cf.t+(src?" — المصدر: "+src:"")+(SAFE[conf]?"":" — جرّب قبل البيع")+(st==="ok"?" — ✓ جرّبتها":st==="no"?" — ✗ ما مشاتش":"");
+  const cls=["chip"]; if(matches(name,q)) cls.push("match"); if(st) cls.push(st);
+  if(brand && !brandOk(name)) cls.push("dim");
+  return `<span class="${cls.join(" ")}" data-k="${esc(key)}" title="${esc(tip)}"><span class="dot" style="background:${cf.c}"></span>${esc(name)}${st==="ok"?' <span class="st">✓</span>':st==="no"?' <span class="st">✗</span>':""}${custom?` <span class="x" data-del="${esc(key)}" title="امسح">×</span>`:""}</span>`;
+}
+
+function groupHtml(g,q,isScreen){
+  const ms=allModels(g);
+  const hit = q && ms.some(m=>matches(m[0],q));
+  return `<div class="group${hit?" hit":""}" data-g="${g.id}">
+    <div class="ghead"><div class="gtitle">${esc(g.title)}${g.code?` <div class="gcode">${esc(g.code)}</div>`:""}</div>
+    <button class="add" data-add="${g.id}" title="زيد موديل لهذي المجموعة">+ موديل</button></div>
+    ${g.note?`<div class="note">${esc(g.note)}</div>`:""}
+    <div class="chips">${ms.map(m=>chip(g,m,q)).join("")}</div></div>`;
+}
+
+function visible(list,q){
+  return list.filter(g=>{
+    const ms=allModels(g);
+    if(brand && !ms.some(m=>brandOk(m[0]))) return false;
+    if(!q) return true;
+    return ms.some(m=>matches(m[0],q));
+  });
+}
+
+function bestMatches(q){
+  const out=new Map();
+  [...SCREENS,...GLASSES].forEach(g=>allModels(g).forEach(m=>{ if(matches(m[0],q)) { const n=norm(m[0]); const tok=m[0].toLowerCase().split(/\s+/).some(t=>norm(t)===q); const score=(n===q?0:tok?0.5:n.endsWith(q)?1:2)+n.length/100; if(!out.has(m[0])||out.get(m[0])>score) out.set(m[0],score);} }));
+  return [...out.entries()].sort((a,b)=>a[1]-b[1]).map(e=>e[0]);
+}
+
+function summary(q){
+  const el=document.getElementById("summary");
+  if(!q){el.style.display="none";return}
+  const names=bestMatches(q);
+  if(!names.length){el.className="";el.style.display="block";el.innerHTML="ما لقيتش هذا الموديل. تنجم تزيدو بـ «+ موديل» في المجموعة المناسبة.";return}
+  const name=names[0]; const nn=norm(name);
+  const find=list=>list.map(g=>{const m=allModels(g).find(x=>norm(x[0])===nn);return m?{g,m}:null}).filter(Boolean);
+  const sc=find(SCREENS), gl=find(GLASSES);
+  let warn=false;
+  const line=(arr,label)=>{
+    if(!arr.length) return `<div>${label}: ما عندناش معلومة.</div>`;
+    return arr.map(({g,m})=>{ const st=tested[g.id+"|"+m[0]]; if(!SAFE[m[1]] && st!=="ok") warn=true;
+      const others=allModels(g).filter(x=>norm(x[0])!==nn).length;
+      return `<div>${label}: <b>${esc(g.code||g.title)}</b> — ${esc(CONF[m[1]].t)}${m[2]?" ("+esc(m[2])+")":""}${st==="ok"?" ✓ جرّبتها":st==="no"?" ✗ ما مشاتش":""} — تمشي مع ${others} موديل آخر</div>`}).join("");
+  };
+  el.className = ""; el.innerHTML = `<div>🔎 <b>${esc(name)}</b>${names.length>1?` <span style="color:var(--muted)">(+${names.length-1} نتائج أخرى)</span>`:""}</div>`+line(sc,"📱 الشاشة")+line(gl,"🛡️ الحماية")+"";
+  if(warn){el.className="warn";el.innerHTML+=`<div>⚠️ فيها تخمين: جرّب قبل البيع.</div>`}
+  el.style.display="block";
+}
+
+function render(){
+  const q=norm(document.getElementById("q").value);
+  const vs=visible(SCREENS,q), vg=visible(GLASSES,q);
+  document.getElementById("screens").innerHTML = vs.length?vs.map(g=>groupHtml(g,q,true)).join(""):`<div class="empty">ما فماش شاشة فيها هذا الموديل.</div>`;
+  document.getElementById("glasses").innerHTML = vg.length?vg.map(g=>groupHtml(g,q,false)).join(""):`<div class="empty">ما فماش حماية فيها هذا الموديل.</div>`;
+  const cnt=l=>l.reduce((a,g)=>a+allModels(g).length,0);
+  document.getElementById("cS").textContent=`${vs.length} شاشة · ${cnt(vs)} موديل`;
+  document.getElementById("cG").textContent=`${vg.length} مجموعة · ${cnt(vg)} موديل`;
+  summary(q);
+}
+
+document.addEventListener("click",e=>{
+  const del=e.target.closest("[data-del]");
+  if(del){ const [gid,name]=del.dataset.del.split("|"); added[gid]=(added[gid]||[]).filter(n=>n!==name); delete tested[del.dataset.del]; save(); render(); e.stopPropagation(); return; }
+  const add=e.target.closest("[data-add]");
+  if(add){ const gid=add.dataset.add; const box=add.closest(".group"); if(box.querySelector(".addin")){box.querySelector(".addin").focus();return}
+    const inp=document.createElement("input"); inp.className="addin"; inp.placeholder="اسم الموديل ثم Entrée (مثلا Oppo A60)";
+    box.querySelector(".ghead").after(inp); inp.focus();
+    inp.addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ const n=inp.value.trim(); if(n){ added[gid]=added[gid]||[]; if(!added[gid].includes(n)) added[gid].push(n); save(); } render(); } if(ev.key==="Escape"){ev.stopPropagation();inp.remove()} });
+    return; }
+  const c=e.target.closest(".chip");
+  if(c){ const k=c.dataset.k; const cur=tested[k]; if(!cur) tested[k]="ok"; else if(cur==="ok") tested[k]="no"; else delete tested[k]; save(); render(); }
+});
+let t; document.getElementById("q").addEventListener("input",()=>{clearTimeout(t);t=setTimeout(render,80)});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){const q=document.getElementById("q");q.value="";render();q.focus()} });
+
+document.getElementById("exp").onclick=()=>{
+  const blob=new Blob([JSON.stringify({app:"vidvie-tatabuqat",date:new Date().toISOString(),tested,added},null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="vidvie-tatabuqat-"+new Date().toISOString().slice(0,10)+".json"; a.click();
+};
+document.getElementById("imp").onclick=()=>document.getElementById("impFile").click();
+document.getElementById("impFile").onchange=ev=>{
+  const f=ev.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{ const d=JSON.parse(r.result); if(d.app!=="vidvie-tatabuqat") throw 0; tested=d.tested||{}; added=d.added||{}; save(); render(); alert("رجعت النسخة ✓"); }catch(err){ alert("الملف هذا موش نسخة احتياطية متاع التطبيق."); } };
+  r.readAsText(f); ev.target.value="";
+};
+render(); document.getElementById("q").focus();
+})();
+</script>
+</body>
+</html>
